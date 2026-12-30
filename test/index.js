@@ -51,8 +51,13 @@ describe("sparkles()", function () {
 
     assert.notStrictEqual(sparkles(), ee);
 
-    assert.strictEqual(sparkles("ns1"), ee);
-    assert.notStrictEqual(sparkles("ns2"), ee);
+    var ns1 = sparkles("ns1");
+    assert.strictEqual(ns1, ee);
+    ns1.remove();
+
+    var ns2 = sparkles("ns2");
+    assert.notStrictEqual(ns2, ee);
+    ns2.remove();
   });
 
   it("should remove and re-create emitter in the store", function () {
@@ -69,6 +74,10 @@ describe("sparkles()", function () {
 });
 
 describe("exists()", function () {
+  afterEach(function () {
+    delete global[storeSymbol];
+  });
+
   it("checks if a namespace has been defined", function () {
     assert.strictEqual(exists("test"), false);
     var ee = sparkles("test");
