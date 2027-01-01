@@ -1,58 +1,63 @@
-"use strict";
+import assert from "node:assert";
+import { afterEach, beforeEach, describe, it } from "node:test";
+import { EventEmitter } from "node:events";
 
-var assert = require("node:assert");
-var { afterEach, beforeEach, describe, it } = require("node:test");
-var { EventEmitter } = require("node:events");
+import sparkles, { exists } from "../index.js";
 
-var sparkles = require("../");
+var storeSymbol = Symbol.for("sparkles:store");
+var namespaceSymbol = Symbol.for("sparkles:namespace");
 
 describe("sparkles()", function () {
+  var ee;
+
+  afterEach(function () {
+    ee.remove();
+    delete global[storeSymbol];
+  });
+
   describe("behavior on global", function () {
-    var ee;
-    var storeSymbol = Symbol.for("sparkles:store");
-    var namespaceSymbol = Symbol.for("sparkles:namespace");
-
-    beforeEach(function () {
-      ee = sparkles();
-    });
-
-    afterEach(function () {
-      ee.remove();
-    });
-
     it("will attach the sparkles store namespace to global", function () {
+      ee = sparkles();
       assert.ok(global[storeSymbol]);
     });
 
     it("will attach an event emitter to the sparkles store default namespace", function () {
+      ee = sparkles();
       assert.ok(global[storeSymbol][namespaceSymbol] instanceof EventEmitter);
     });
 
     it("removes the event emitter from the store when remove is called", function () {
+      ee = sparkles();
       ee.on("test", function () {});
       ee.remove();
       assert.strictEqual(global[storeSymbol][namespaceSymbol], undefined);
     });
 
     it("does not show up when enumerating the global object", function () {
+      ee = sparkles();
       assert.strictEqual(Object.keys(global).includes(storeSymbol), false);
     });
   });
 
   it("should get the default emitter if namespace is not specified", function () {
-    var ee = sparkles();
+    ee = sparkles();
     assert.ok(ee instanceof EventEmitter);
     assert.strictEqual(sparkles(), ee);
   });
 
   it("should get an emitter for a specified namespace", function () {
-    var ee = sparkles("ns1");
+    ee = sparkles("ns1");
     assert.ok(ee instanceof EventEmitter);
 
     assert.notStrictEqual(sparkles(), ee);
 
-    assert.strictEqual(sparkles("ns1"), ee);
-    assert.notStrictEqual(sparkles("ns2"), ee);
+    var ns1 = sparkles("ns1");
+    assert.strictEqual(ns1, ee);
+    ns1.remove();
+
+    var ns2 = sparkles("ns2");
+    assert.notStrictEqual(ns2, ee);
+    ns2.remove();
   });
 
   it("should remove and re-create emitter in the store", function () {
@@ -68,20 +73,21 @@ describe("sparkles()", function () {
   });
 });
 
-describe("sparkles.exists()", function () {
+describe("exists()", function () {
+  afterEach(function () {
+    delete global[storeSymbol];
+  });
+
   it("checks if a namespace has been defined", function () {
-    assert.strictEqual(sparkles.exists("test"), false);
+    assert.strictEqual(exists("test"), false);
     var ee = sparkles("test");
-    assert.strictEqual(sparkles.exists("test"), true);
+    assert.strictEqual(exists("test"), true);
     ee.remove();
-    assert.strictEqual(sparkles.exists("test"), false);
+    assert.strictEqual(exists("test"), false);
   });
 });
 
 describe("namespace", function () {
-  var storeSymbol = Symbol.for("sparkles:store");
-  var namespaceSymbol = Symbol.for("sparkles:namespace");
-
   beforeEach(function () {
     global[storeSymbol] = {};
   });
@@ -90,21 +96,23 @@ describe("namespace", function () {
     delete global[storeSymbol];
   });
 
-  it("should use an EE from sparkles namespace if it already exists", function () {
+  it("should use an EE from sparkles namespace if it already exists", async () => {
     var ee = (global[storeSymbol][namespaceSymbol] = new EventEmitter());
     ee.custom = "ee";
 
-    var sparkles = require("../")();
+    var { default: sparkles } = await import("../index.js");
+    var ee2 = sparkles();
 
-    assert.strictEqual(sparkles.custom, "ee");
+    assert.strictEqual(ee2.custom, "ee");
   });
 
-  it("should allow custom namespaces", function () {
+  it("should allow custom namespaces", async () => {
     var ee = (global[storeSymbol].customNamespace = new EventEmitter());
     ee.custom = true;
 
-    var sparkles = require("../")("customNamespace");
+    var { default: sparkles } = await import("../index.js");
+    var ee2 = sparkles("customNamespace");
 
-    assert.strictEqual(sparkles.custom, true);
+    assert.strictEqual(ee2.custom, true);
   });
 });
