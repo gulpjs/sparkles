@@ -1,5 +1,27 @@
 # Changelog
 
+## [3.0.0](https://github.com/gulpjs/sparkles/compare/v2.1.0...v3.0.0) (2027-01-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* Convert to ESM ([#22](https://github.com/gulpjs/sparkles/issues/22))
+* Normalize repository, dropping Node <22.15.0 ([#15](https://github.com/gulpjs/sparkles/issues/15))
+
+### Features
+
+* Convert to ESM ([#22](https://github.com/gulpjs/sparkles/issues/22)) ([edddbb8](https://github.com/gulpjs/sparkles/commit/edddbb8b07dccfd95153b93c23d656275e1824a8))
+
+
+### Bug Fixes
+
+* Make defined property configurable so it can be deleted ([edddbb8](https://github.com/gulpjs/sparkles/commit/edddbb8b07dccfd95153b93c23d656275e1824a8))
+
+
+### Miscellaneous Chores
+
+* Normalize repository, dropping Node &lt;22.15.0 ([#15](https://github.com/gulpjs/sparkles/issues/15)) ([17e0ea4](https://github.com/gulpjs/sparkles/commit/17e0ea486ac9b15407647122f65ad755ee20b63e))
+
 ## [2.1.0](https://www.github.com/gulpjs/sparkles/compare/v2.0.0...v2.1.0) (2024-03-23)
 
 
