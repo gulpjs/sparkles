@@ -3,7 +3,7 @@ import { EventEmitter } from "events";
 const sparklesNamespace = Symbol.for("sparkles:store");
 const defaultNamespace = Symbol.for("sparkles:namespace");
 
-class SparklesEmitter extends EventEmitter {
+export class SparklesEmitter extends EventEmitter {
   #store;
   #namespace;
 

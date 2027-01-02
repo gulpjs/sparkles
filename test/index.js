@@ -1,8 +1,7 @@
 import assert from "node:assert";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import { EventEmitter } from "node:events";
 
-import sparkles, { exists } from "../index.js";
+import sparkles, { exists, SparklesEmitter } from "../index.js";
 
 const storeSymbol = Symbol.for("sparkles:store");
 const namespaceSymbol = Symbol.for("sparkles:namespace");
@@ -24,7 +23,7 @@ describe("sparkles()", function () {
     it("will attach an event emitter to the sparkles store default namespace", function () {
       ee = sparkles();
       assert.ok(
-        globalThis[storeSymbol][namespaceSymbol] instanceof EventEmitter,
+        globalThis[storeSymbol][namespaceSymbol] instanceof SparklesEmitter,
       );
     });
 
@@ -43,13 +42,13 @@ describe("sparkles()", function () {
 
   it("should get the default emitter if namespace is not specified", function () {
     ee = sparkles();
-    assert.ok(ee instanceof EventEmitter);
+    assert.ok(ee instanceof SparklesEmitter);
     assert.strictEqual(sparkles(), ee);
   });
 
   it("should get an emitter for a specified namespace", function () {
     ee = sparkles("ns1");
-    assert.ok(ee instanceof EventEmitter);
+    assert.ok(ee instanceof SparklesEmitter);
 
     assert.notStrictEqual(sparkles(), ee);
 
@@ -99,7 +98,8 @@ describe("namespace", function () {
   });
 
   it("should use an EE from sparkles namespace if it already exists", async () => {
-    const ee = (globalThis[storeSymbol][namespaceSymbol] = new EventEmitter());
+    const ee = (globalThis[storeSymbol][namespaceSymbol] =
+      new SparklesEmitter());
     ee.custom = "ee";
 
     const { default: sparkles } = await import("../index.js");
@@ -109,7 +109,8 @@ describe("namespace", function () {
   });
 
   it("should allow custom namespaces", async () => {
-    const ee = (globalThis[storeSymbol].customNamespace = new EventEmitter());
+    const ee = (globalThis[storeSymbol].customNamespace =
+      new SparklesEmitter());
     ee.custom = true;
 
     const { default: sparkles } = await import("../index.js");
