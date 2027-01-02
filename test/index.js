@@ -4,38 +4,40 @@ import { EventEmitter } from "node:events";
 
 import sparkles, { exists } from "../index.js";
 
-var storeSymbol = Symbol.for("sparkles:store");
-var namespaceSymbol = Symbol.for("sparkles:namespace");
+const storeSymbol = Symbol.for("sparkles:store");
+const namespaceSymbol = Symbol.for("sparkles:namespace");
 
 describe("sparkles()", function () {
-  var ee;
+  let ee = undefined;
 
   afterEach(function () {
     ee.remove();
-    delete global[storeSymbol];
+    delete globalThis[storeSymbol];
   });
 
   describe("behavior on global", function () {
     it("will attach the sparkles store namespace to global", function () {
       ee = sparkles();
-      assert.ok(global[storeSymbol]);
+      assert.ok(globalThis[storeSymbol]);
     });
 
     it("will attach an event emitter to the sparkles store default namespace", function () {
       ee = sparkles();
-      assert.ok(global[storeSymbol][namespaceSymbol] instanceof EventEmitter);
+      assert.ok(
+        globalThis[storeSymbol][namespaceSymbol] instanceof EventEmitter,
+      );
     });
 
     it("removes the event emitter from the store when remove is called", function () {
       ee = sparkles();
       ee.on("test", function () {});
       ee.remove();
-      assert.strictEqual(global[storeSymbol][namespaceSymbol], undefined);
+      assert.strictEqual(globalThis[storeSymbol][namespaceSymbol], undefined);
     });
 
     it("does not show up when enumerating the global object", function () {
       ee = sparkles();
-      assert.strictEqual(Object.keys(global).includes(storeSymbol), false);
+      assert.strictEqual(Object.keys(globalThis).includes(storeSymbol), false);
     });
   });
 
@@ -51,18 +53,18 @@ describe("sparkles()", function () {
 
     assert.notStrictEqual(sparkles(), ee);
 
-    var ns1 = sparkles("ns1");
+    const ns1 = sparkles("ns1");
     assert.strictEqual(ns1, ee);
     ns1.remove();
 
-    var ns2 = sparkles("ns2");
+    const ns2 = sparkles("ns2");
     assert.notStrictEqual(ns2, ee);
     ns2.remove();
   });
 
   it("should remove and re-create emitter in the store", function () {
-    var ee0 = sparkles();
-    var ee1 = sparkles("ns1");
+    const ee0 = sparkles();
+    const ee1 = sparkles("ns1");
 
     ee0.remove();
     assert.notStrictEqual(sparkles(), ee0);
@@ -75,12 +77,12 @@ describe("sparkles()", function () {
 
 describe("exists()", function () {
   afterEach(function () {
-    delete global[storeSymbol];
+    delete globalThis[storeSymbol];
   });
 
   it("checks if a namespace has been defined", function () {
     assert.strictEqual(exists("test"), false);
-    var ee = sparkles("test");
+    const ee = sparkles("test");
     assert.strictEqual(exists("test"), true);
     ee.remove();
     assert.strictEqual(exists("test"), false);
@@ -89,29 +91,29 @@ describe("exists()", function () {
 
 describe("namespace", function () {
   beforeEach(function () {
-    global[storeSymbol] = {};
+    globalThis[storeSymbol] = {};
   });
 
   afterEach(function () {
-    delete global[storeSymbol];
+    delete globalThis[storeSymbol];
   });
 
   it("should use an EE from sparkles namespace if it already exists", async () => {
-    var ee = (global[storeSymbol][namespaceSymbol] = new EventEmitter());
+    const ee = (globalThis[storeSymbol][namespaceSymbol] = new EventEmitter());
     ee.custom = "ee";
 
-    var { default: sparkles } = await import("../index.js");
-    var ee2 = sparkles();
+    const { default: sparkles } = await import("../index.js");
+    const ee2 = sparkles();
 
     assert.strictEqual(ee2.custom, "ee");
   });
 
   it("should allow custom namespaces", async () => {
-    var ee = (global[storeSymbol].customNamespace = new EventEmitter());
+    const ee = (globalThis[storeSymbol].customNamespace = new EventEmitter());
     ee.custom = true;
 
-    var { default: sparkles } = await import("../index.js");
-    var ee2 = sparkles("customNamespace");
+    const { default: sparkles } = await import("../index.js");
+    const ee2 = sparkles("customNamespace");
 
     assert.strictEqual(ee2.custom, true);
   });
